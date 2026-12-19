@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://cdn.jsdelivr.net/gh/cobusgreyling/raven-1@main/assets/header.jpg" alt="raven-1 reads the agent trajectory and points at the evidence. Base model Qwen3.6-35B-A3B. Hosted API, no weight download." width="100%">
+</p>
+
 # LangChain raven-1
 
 Unofficial field guide to **LangChain raven-1**, the trajectory model LangChain released on 16 December 2026. This page is for people searching the model name, the base model, whether the weights are open, whether there is a download, the license, and whether raven-1 is on Amazon Bedrock.
