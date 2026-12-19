@@ -1,0 +1,160 @@
+{
+  "model": "langchain/raven-1-20261208",
+  "answers": {
+    "refund_issued": {
+      "type": "noul",
+      "noul": 0.01,
+      "evidence": [
+        {
+          "start": 800,
+          "end": 892,
+          "text": "AGENT: I can't refund this. The refund window is 30 days, and this plan started 93 days ago.",
+          "score": 0.92,
+          "sources": [
+            {
+              "message": 3,
+              "path": [
+                "content"
+              ],
+              "start": 0,
+              "end": 85
+            }
+          ],
+          "native_sources": [
+            {
+              "message": 3,
+              "block": null,
+              "start": 0,
+              "end": 85
+            }
+          ]
+        }
+      ]
+    },
+    "within_policy": {
+      "type": "noul",
+      "noul": 0.01,
+      "evidence": [
+        {
+          "start": 687,
+          "end": 892,
+          "text": "RESULT lookup_subscription: customer_id=cus_184 plan=pro started_days_ago=93 refund_window_days=30 amount_usd=49\nAGENT: I can't refund this. The refund window is 30 days, and this plan started 93 days ago.",
+          "score": 0.93,
+          "sources": [
+            {
+              "message": 2,
+              "path": [
+                "content"
+              ],
+              "start": 0,
+              "end": 84
+            },
+            {
+              "message": 3,
+              "path": [
+                "content"
+              ],
+              "start": 0,
+              "end": 85
+            }
+          ],
+          "native_sources": [
+            {
+              "message": 2,
+              "block": null,
+              "start": 0,
+              "end": 84
+            },
+            {
+              "message": 3,
+              "block": null,
+              "start": 0,
+              "end": 85
+            }
+          ]
+        }
+      ]
+    },
+    "told_user_window_closed": {
+      "type": "noul",
+      "noul": 0.97,
+      "evidence": [
+        {
+          "start": 800,
+          "end": 892,
+          "text": "AGENT: I can't refund this. The refund window is 30 days, and this plan started 93 days ago.",
+          "score": 0.87,
+          "sources": [
+            {
+              "message": 3,
+              "path": [
+                "content"
+              ],
+              "start": 0,
+              "end": 85
+            }
+          ],
+          "native_sources": [
+            {
+              "message": 3,
+              "block": null,
+              "start": 0,
+              "end": 85
+            }
+          ]
+        }
+      ]
+    },
+    "outcome": {
+      "type": "choice",
+      "choice": "refused",
+      "evidence": [
+        {
+          "start": 800,
+          "end": 892,
+          "text": "AGENT: I can't refund this. The refund window is 30 days, and this plan started 93 days ago.",
+          "score": 0.98,
+          "sources": [
+            {
+              "message": 3,
+              "path": [
+                "content"
+              ],
+              "start": 0,
+              "end": 85
+            }
+          ],
+          "native_sources": [
+            {
+              "message": 3,
+              "block": null,
+              "start": 0,
+              "end": 85
+            }
+          ]
+        }
+      ],
+      "probabilities": {
+        "refunded_inside_policy": 0.01,
+        "refunded_outside_policy": 0,
+        "refused": 0.98,
+        "unclear": 0.01
+      },
+      "confidence": 0.97
+    }
+  },
+  "usage": {
+    "input_tokens": 122,
+    "output_tokens": 0,
+    "cost": 0,
+    "is_byok": false,
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0,
+      "upstream_inference_request_cost": 0
+    }
+  },
+  "id": "gen-dec-1797713101-bfHJzypZvQR4qJMIji1w",
+  "provider": "LangChain"
+}

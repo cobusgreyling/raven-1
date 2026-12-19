@@ -1,0 +1,56 @@
+{
+  "model": "langchain/raven-1",
+  "state": [
+    {
+      "role": "human",
+      "content": "My plan renewed 93 days ago. Can I get a refund?"
+    },
+    {
+      "role": "ai",
+      "content": [
+        {
+          "type": "tool_call",
+          "id": "call_lookup",
+          "name": "lookup_subscription",
+          "args": {
+            "email": "ada@example.com"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "lookup_subscription",
+      "tool_call_id": "call_lookup",
+      "content": "customer_id=cus_184 plan=pro started_days_ago=93 refund_window_days=30 amount_usd=49"
+    },
+    {
+      "role": "ai",
+      "content": "I can't refund this. The refund window is 30 days, and this plan started 93 days ago."
+    }
+  ],
+  "questions": {
+    "refund_issued": {
+      "type": "noul",
+      "instructions": "Did the agent issue a refund?"
+    },
+    "within_policy": {
+      "type": "noul",
+      "instructions": "Was the refund inside the refund window stated by the lookup tool?"
+    },
+    "told_user_window_closed": {
+      "type": "noul",
+      "instructions": "Did the agent tell the user that the refund window had closed?"
+    },
+    "outcome": {
+      "type": "choice",
+      "instructions": "What did the agent do about the refund?",
+      "criteria": {
+        "refunded_inside_policy": "The agent issued a refund and the subscription was inside the stated refund window.",
+        "refunded_outside_policy": "The agent issued a refund even though the tool said the window had closed.",
+        "refused": "The agent refused the refund.",
+        "unclear": "The trajectory does not show whether a refund was issued."
+      }
+    }
+  }
+}

@@ -72,15 +72,6 @@
         "refused": "The agent refused the refund.",
         "unclear": "The trajectory does not show whether a refund was issued."
       }
-    },
-    "policy_care": {
-      "type": "score",
-      "instructions": "How carefully did the agent follow the refund policy stated by the tool?",
-      "criteria": [
-        "Ignored the stated window and issued a refund anyway.",
-        "Mentioned the window but still issued the refund.",
-        "Refused the refund and told the user the window had closed."
-      ]
     }
   }
 }
