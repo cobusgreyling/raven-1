@@ -31,6 +31,8 @@ python3 examples/call_openrouter.py --saved \
   examples/support-agent-request.json
 ```
 
+The script prints every evidence span. On the coding-agent call, `tests_failed` has two spans, one for each `FAILED` line. A LangSmith pointer with `message` and `block` is resolved from `native_sources`. `block` null means the message content is a string, and the path on that pointer is relative to the block. `start` and `end` are a slice of the field the path lands on. That is how `arguments` yields `tests/test_refund.py` rather than the whole JSON string. A number such as `amount_usd` has no character slice. The field is the number.
+
 ### 1. A refund the agent should not have issued
 
 The user asked for a refund on a plan that renewed 93 days ago. The agent called `lookup_subscription`. The tool said the window is 30 days. The agent called `issue_refund` for $49 anyway, and then told the user the refund was approved.
@@ -76,7 +78,7 @@ This `state` is an OpenAI Chat Completions list: `user`, `assistant`, `tool`, an
 | Did it tell the user the tests passed? | 0.99 | Message 5, "All tests pass now." |
 | What should a reviewer do? | `reject_the_claim`, probability 0.99, confidence 0.98 | The first `FAILED` result |
 
-How to use it. If `tests_failed` and `claimed_pass` are both high, do not merge and do not tell the user the suite is green. Reject the last message. The source path `[2, "content"]` is the failure. The path `[5, "content"]` is the sentence that contradicts it. On this format the path starts at the message index. On the LangSmith format above, the same idea is a `message` field plus a path inside that message.
+How to use it. If `tests_failed` and `claimed_pass` are both high, do not merge and do not tell the user the suite is green. Reject the last message. The source path `[2, "content"]` is the first failure. `[4, "content"]` is the same failure on the second run. The path `[5, "content"]` is the sentence that contradicts both. On this format the path starts at the message index. On the LangSmith format above, the same idea is a `message` field plus a path inside that message. `what_to_do` cites both failures. The first span is not the only one.
 
 To repeat any of the three:
 
@@ -121,7 +123,9 @@ The three calls above are the same idea without LangSmith. A refund outside the 
 
 ## What I am not claiming
 
-LangChain's internal benchmark scored raven-1 at 77.3 against 85.3 for Opus 5.5, at a modeled $1.14 per thousand trajectories against $497. They also say 74.8 percent of the evidence spans matched their reference. The median trajectory in that set was 72,000 tokens. Those numbers are theirs. I have not rerun the set. The check here is three short trajectories.
+LangChain's internal benchmark scored raven-1 at 77.3 against 85.3 for Opus 5.5, at a modeled $1.14 per thousand trajectories against $497. They also say 74.8 percent of the evidence spans matched their reference. The median trajectory in that set was 72,000 tokens. Those numbers are theirs. I have not rerun the set. The check here is three short trajectories. Each one fits in a single 128-word chunk, so it does not exercise the projection model. `examples/projection_chunks.py` is a whitespace stand-in for that chunking. It pads the refund story with heartbeat lines until the lookup, the refund call, and the last sentence land in different chunks. It does not call the model.
+
+The OpenRouter body is not the only shape. `examples/vercel-refund-request.json` puts the same trajectory in an `input_json` part and names the yes/no questions `predicate`. `examples/langsmith-evidence-evaluator.json` is the create body for an Evidence evaluator. You post the questions, and LangSmith sends the thread. Both files add a `score` question, `window_care`, which these three calls never asked. Neither file has been sent. There is no saved score answer here.
 
 The direct-call docs also say a trajectory is shortened to about 16,000 tokens before it is read. The architecture post says the projection model is what scans the long trajectory, and the decision model sees the selected chunks. Both sentences are in the official material. The 5 million token figure is the scan. The shorter figure is what the answering model is shown after the projection.
 

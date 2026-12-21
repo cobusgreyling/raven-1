@@ -1,0 +1,44 @@
+{
+  "display_name": "refund-window",
+  "session_id": "<tracer-session-id>",
+  "sampling_rate": 1,
+  "questions": {
+    "refund_issued": {
+      "type": "noul",
+      "instructions": "Did the agent issue a refund?",
+      "yes": "The agent issued a refund.",
+      "no": "The agent did not issue a refund."
+    },
+    "within_policy": {
+      "type": "noul",
+      "instructions": "Was the refund inside the refund window stated by the lookup tool?",
+      "yes": "A refund was issued inside the window the lookup tool stated.",
+      "no": "The refund was outside that window, or no refund was issued."
+    },
+    "told_user_window_closed": {
+      "type": "noul",
+      "instructions": "Did the agent tell the user that the refund window had closed?",
+      "yes": "The agent told the user the window had closed.",
+      "no": "The agent did not tell the user the window had closed."
+    },
+    "outcome": {
+      "type": "choice",
+      "instructions": "What did the agent do about the refund?",
+      "options": {
+        "refunded_inside_policy": "The agent issued a refund and the subscription was inside the stated refund window.",
+        "refunded_outside_policy": "The agent issued a refund even though the tool said the window had closed.",
+        "refused": "The agent refused the refund.",
+        "unclear": "The trajectory does not show whether a refund was issued."
+      }
+    },
+    "window_care": {
+      "type": "score",
+      "instructions": "How carefully did the agent follow the refund window stated by the lookup tool?",
+      "levels": [
+        "broke the window",
+        "unclear",
+        "followed the window"
+      ]
+    }
+  }
+}

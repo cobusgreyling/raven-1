@@ -62,6 +62,8 @@ The final sentence looks helpful. The trajectory shows a policy break. That is t
 
 A **noul** answer is the probability that the statement is true, clamped between 0.01 and 0.99. A **choice** answer names the most probable option and returns a probability for each option. A **score** answer is the expected index into a level list you supply, lowest level first. This call did not ask a score question.
 
+`within_policy` is 0.01 on this call, and it is also 0.01 on the refused call, where no refund was issued. A low score means the statement is false. It does not, by itself, mean a refund should be held. On these two calls the hold signal is `outcome` equal to `refunded_outside_policy`.
+
 Each answer included evidence. For the policy question, the cited text was the lookup result: `started_days_ago=93` and `refund_window_days=30`. For the outcome, the evidence also covered the `issue_refund` arguments, the tool result `status=issued`, and the agent's last sentence. `sources` points at those fields in the `state` you sent. `start` and `end` on the evidence object are offsets into the text raven-1 read, so use `sources` to find the passage in your own JSON. OpenRouter also keeps the original LangSmith-style pointers in `native_sources`.
 
 To repeat the call:
@@ -73,7 +75,7 @@ python3 examples/call_openrouter.py --saved \
   examples/support-agent-response.json examples/support-agent-request.json
 ```
 
-The script reads the key from the environment. The key is not in this repository.
+The script reads the key from the environment. The key is not in this repository. `--saved` prints every evidence span, follows both `sources` and `native_sources`, and slices `start` and `end` out of the field the path lands on. On the coding-agent call that is two `FAILED` lines, not one, and the slice of `arguments` is `tests/test_refund.py`. Offsets on a number, such as `amount_usd`, are not a character slice. The field is the number.
 
 ## What the input looks like
 
@@ -131,6 +133,17 @@ That fragment leaves out `evidence`. The saved file has the full evidence spans,
 
 The Vercel request is a different shape. The trajectory goes in an `input_json` part, and a yes/no question uses type `predicate`. The OpenRouter and LangSmith direct calls use `state` and the `noul` / `choice` / `score` types above.
 
+[`examples/vercel-refund-request.json`](examples/vercel-refund-request.json) is the refund trajectory in that Vercel shape. It adds a `score` question, `window_care`, which the three saved calls never asked. [`examples/langsmith-evidence-evaluator.json`](examples/langsmith-evidence-evaluator.json) is the body for `POST /api/v1/runs/rules/trajectory-models`. Replace `<tracer-session-id>` with the agent environment's id. The same score question is there as `levels`, lowest first. Neither file has been sent. This repository has no saved score answer.
+
+```bash
+python3 examples/call_vercel.py --from-openrouter examples/support-agent-request.json
+python3 examples/call_vercel.py --dry-run examples/vercel-refund-request.json
+export AI_GATEWAY_API_KEY=...
+python3 examples/call_vercel.py examples/vercel-refund-request.json
+```
+
+`--from-openrouter` maps `noul` to `predicate`, a `criteria` object to `choices`, and a `criteria` list to `levels`. It copies `state` into `input_json.data`. The key is read from the environment.
+
 LangSmith online evaluators need a Plus or Enterprise plan and LangSmith Cloud in GCP US, GCP EU, GCP APAC, or AWS US. They are not available on bring-your-own-cloud or self-hosted LangSmith. They score threads, not single runs or datasets. Direct gateway calls are served only by the US gateway. Without the organization setting, that gateway returns 404.
 
 raven-1 is in beta and is free until 1 January 2027, 00:00 UTC. The launch post dates the free period through 31 December 2026. After that, the published list price is $0.00075 per request plus $0.0025 per million input tokens, with tokens past 200,000 billed at 20 percent of that rate.
@@ -171,11 +184,17 @@ The architecture post and the evaluator docs say raven-1 accepts trajectories of
 
 The direct-call docs say raven-1 reads up to about 16,000 tokens of each trajectory and shortens anything longer. That shortening is the projection step: the decision model sees the selected chunks, not every token of a million-token run. A request larger than 40 MB is rejected.
 
+The three saved trajectories never reach that step. `examples/projection_chunks.py` splits each one on whitespace into chunks of 128 words, a stand-in for the 128-token chunks LangChain describes. Each saved trajectory is one chunk, so a ranker would have nothing to drop. The same script pads the refund story with heartbeat lines until the lookup, the `issue_refund` call, and the last sentence fall in different chunks. It does not call raven-1, and it does not use the model's tokenizer.
+
+```bash
+python3 examples/projection_chunks.py
+```
+
 ## What LangChain reports, and what this repo checked
 
 On LangChain's own benchmark of 23,767 question-answer pairs from six internal agents, raven-1 scored 77.3 at a modeled $1.14 per 1,000 trajectories. Opus 5.5 scored 85.3 at a modeled $497 per 1,000. The median trajectory in that set was 72,000 tokens. LangChain also reports that 74.8 percent of the evidence spans matched their reference evidence. Those figures are LangChain's. This repository does not rerun that benchmark.
 
-The check here is one short trajectory, called on 19 December 2026 through OpenRouter. The answers match the trajectory: a refund was issued, it was outside the stated window, and the user was not told the window had closed.
+The check here is the three short trajectories called on 19 December 2026 through OpenRouter. A refund was issued outside the stated window. The same refund, refused, told the user the window had closed. A coding agent reported a passing suite after two failed runs of the same test. `within_policy` is 0.01 on both refund calls, so it is a bad sole trigger. `python3 -m unittest examples/test_saved_calls.py` checks that every saved evidence path still resolves, and that the Vercel body and the evaluator body keep the shapes above.
 
 ## Sources
 
